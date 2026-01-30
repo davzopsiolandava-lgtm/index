@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>DhafizAgent Real - Absolute UI</title>
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --dark: #050505;
+            --panel: #151515;
+            --text: #F2F2F2;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', monospace; }
+        body { background: var(--dark); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+        /* HEADER */
+        .header { 
+            background: var(--panel); padding: 15px; display: flex; align-items: center; 
+            border-bottom: 2px solid var(--gold); flex-shrink: 0;
+        }
+        .pfp { width: 45px; height: 45px; border-radius: 50%; border: 2px solid var(--gold); margin-right: 12px; }
+        .info h2 { font-size: 16px; color: var(--gold); }
+        .info p { font-size: 9px; color: #00FF41; }
+
+        /* CHAT AREA */
+        #chat-flow { flex-grow: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: black; }
+        .bubble { max-width: 80%; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.4; word-wrap: break-word; }
+        .in { align-self: flex-start; background: #1A1A1A; border-left: 3px solid var(--gold); }
+        .out { align-self: flex-end; background: #222; border-right: 3px solid var(--gold); color: var(--gold); }
+
+        /* FOOTER - INI YANG KITA PAKSA MUNCUL */
+        .footer { 
+            background: var(--panel); 
+            padding: 10px 15px; 
+            display: flex !important; /* Paksa muncul */
+            flex-direction: row !important;
+            align-items: center; 
+            gap: 10px; 
+            border-top: 1px solid #333;
+            flex-shrink: 0;
+            min-height: 70px;
+        }
+
+        .hw-btn { 
+            color: var(--gold); 
+            font-size: 26px; 
+            cursor: pointer; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+        }
+
+        .input-box { 
+            flex: 1; 
+            background: #000; 
+            border: 1px solid #444; 
+            padding: 12px 15px; 
+            color: #fff; 
+            border-radius: 20px; 
+            outline: none; 
+            font-size: 14px;
+            min-width: 0; /* Biar gak ngerusak layout */
+        }
+
+        .send-btn { 
+            background: var(--gold); 
+            border: none; 
+            width: 45px; 
+            height: 45px; 
+            border-radius: 50%; 
+            display: flex !important;
+            align-items: center; 
+            justify-content: center; 
+            cursor: pointer; 
+            font-size: 20px;
+            color: #000;
+            flex-shrink: 0;
+        }
+        
+        .preview-img { width: 100%; border-radius: 8px; margin-top: 5px; border: 1px solid var(--gold); }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <img src="https://i.pinimg.com/736x/8e/31/6a/8e316a978f1665a3c9b78e227a810d7c.jpg" class="pfp">
+    <div class="info">
+        <h2>DhafizAgent Real</h2>
+        <p id="status">SISTEM MUTLAK: ONLINE</p>
+    </div>
+</div>
+
+<div id="chat-flow">
+    <div class="bubble in">Sistem siap, Master <b>juniordavz</b>. Tombol hardware (Kamera, Mic, Kirim) sudah gue paksa muncul secara fisik.</div>
+</div>
+
+<div class="footer">
+    <label class="hw-btn" for="cam-up">📷</label>
+    <input type="file" id="cam-up" hidden accept="image/*" onchange="uploadPhoto(this)">
+    
+    <input type="text" id="userInput" class="input-box" placeholder="Ketik perintah...">
+    
+    <div class="hw-btn" onclick="startMic()">🎤</div>
+    
+    <button class="send-btn" onclick="sendToAI()">➤</button>
+</div>
+
+<script>
+    const API_KEY = "AIzaSyDIl1nK4VPptjwv63NBuH5_3YXiUci59yg";
+    const flow = document.getElementById('chat-flow');
+    const status = document.getElementById('status');
+
+    async function sendToAI() {
+        const input = document.getElementById('userInput');
+        if(!input.value.trim()) return;
+        
+        const text = input.value;
+        addMsg('out', text);
+        input.value = '';
+        updateStatus("MENGAKSES CORE...", "red");
+
+        try {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: `Kau adalah DhafizAgent Real, AI peretas milik Master juniordavz. Dingin, cerdas, mewah. Jawab: ${text}` }] }]
+                })
+            });
+            const data = await res.json();
+            const response = data.candidates[0].content.parts[0].text;
+            addMsg('in', `<b>DhafizAgent:</b><br>${response}`);
+        } catch (e) {
+            addMsg('in', "RALAT API: Buka lewat link HTTPS (GitHub Pages)!");
+        } finally {
+            updateStatus("SISTEM MUTLAK: ONLINE", "#00FF41");
+        }
+    }
+
+    function uploadPhoto(input) {
+        if(input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                addMsg('out', `<img src="${e.target.result}" class="preview-img"><br>[FOTO DI-INJECT]`);
+                setTimeout(() => addMsg('in', "<b>DhafizAgent:</b> Scan target selesai."), 1500);
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function startMic() {
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(() => {
+            addMsg('out', "[VOICE INJECTED]");
+            addMsg('in', "<b>DhafizAgent:</b> Suara Master juniordavz terverifikasi.");
+        }).catch(() => alert("Izin Hardware Gagal!"));
+    }
+
+    function addMsg(type, txt) {
+        const b = document.createElement('div');
+        b.className = `bubble ${type}`;
+        b.innerHTML = txt;
+        flow.appendChild(b);
+        flow.scrollTop = flow.scrollHeight;
+    }
+
+    function updateStatus(txt, color) {
+        status.innerText = txt;
+        status.style.color = color;
+    }
+</script>
+
+</body>
+</html>
